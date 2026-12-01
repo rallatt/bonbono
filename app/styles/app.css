@@ -3936,3 +3936,14 @@ a.tab-pill:hover {
   letter-spacing: normal;
   margin-top: 0.35rem;
 }
+
+/* The phone on the contact page is Librairie Gourmande's line, not Bonbono's,
+   so the card says whose it is. */
+.contact-info-note {
+  color: #6B8A72;
+  display: block;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: normal;
+  margin-top: 0.2rem;
+}

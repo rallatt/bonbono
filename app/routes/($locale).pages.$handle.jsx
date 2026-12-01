@@ -16,6 +16,7 @@ import {
   IconBear,
   IconPin,
   IconMail,
+  IconPhone,
   IconClock,
 } from '../components/CandyIcons';
 
@@ -166,6 +167,12 @@ function StoreMap({ apiKey }) {
             <div className="cat-icon"><IconMail size={30} /></div>
             <span className="cat-card-title">{t('contact.info.email_title')}</span>
             <a href="mailto:info@bonbono.ca" className="contact-info-detail contact-info-link">info@bonbono.ca</a>
+          </div>
+          <div className="cat-card">
+            <div className="cat-icon"><IconPhone size={30} /></div>
+            <span className="cat-card-title">{t('contact.info.phone_title')}</span>
+            <a href="tel:+15142791742" className="contact-info-detail contact-info-link">514 279-1742</a>
+            <span className="contact-info-note">{t('contact.info.phone_note')}</span>
           </div>
           <div className="cat-card">
             <div className="cat-icon">

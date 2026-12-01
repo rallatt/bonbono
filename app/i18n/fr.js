@@ -234,6 +234,8 @@ export const fr = {
   'contact.hero.paragraph': "Passe en boutique, écris-nous, ou suis-nous sur Instagram et TikTok pour nos concours, nos nouveautés et le reste de nos mauvaises idées.",
   'contact.info.address_title': 'Adresse',
   'contact.info.email_title': 'Courriel',
+  'contact.info.phone_title': 'Téléphone',
+  'contact.info.phone_note': 'Notre boutique sœur, Librairie Gourmande',
   'contact.info.social_title': 'Suivez-nous',
   'contact.info.hours_title': "Heures d'ouverture",
   'contact.hours.mon_tue': 'Lundi et mardi',
