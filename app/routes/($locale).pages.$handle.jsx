@@ -68,6 +68,9 @@ async function loadCriticalData({ context, request, params }) {
   return {
     page,
     googleMapsApiKey: context.env.PUBLIC_GOOGLE_MAPS_API_KEY,
+    // Filtered on the server: if the client recomputed it, a page rendered
+    // just before midnight would hydrate into a different list.
+    holidayHours: upcomingHolidayHours(),
   };
 }
 
@@ -88,7 +91,7 @@ const HANDLES_WITHOUT_GENERIC_HEADER = new Set(['le-patch-bar', 'cadeaux-corpo',
 
 export default function Page() {
   /** @type {LoaderReturnData} */
-  const { page, googleMapsApiKey } = useLoaderData();
+  const { page, googleMapsApiKey, holidayHours } = useLoaderData();
 
   return (
     <div className="page">
@@ -97,7 +100,9 @@ export default function Page() {
           <h1>{page.title}</h1>
         </header>
       )}
-      {page.handle === 'contact' && <StoreMap apiKey={googleMapsApiKey} />}
+      {page.handle === 'contact' && (
+        <StoreMap apiKey={googleMapsApiKey} holidayHours={holidayHours} />
+      )}
       {page.handle !== 'contact' && (
         <main dangerouslySetInnerHTML={{ __html: page.body }} />
       )}
@@ -115,6 +120,40 @@ const OPENING_HOURS = [
   { dayKey: 'contact.hours.sat_sun', valueKey: 'contact.hours.sat_sun_value' },
 ];
 
+// The Fêtes schedule, taken from the Google Business listing. Each row runs
+// until its `to` date (or its `from`, for a single day); once the last one is
+// past, the whole card stops rendering and nobody has to remember to pull it.
+const HOLIDAY_HOURS = [
+  { from: '2026-12-22', dayKey: 'contact.holiday.dec22', valueKey: 'contact.holiday.dec22_value' },
+  { from: '2026-12-24', dayKey: 'contact.holiday.dec24', valueKey: 'contact.holiday.dec24_value' },
+  { from: '2026-12-25', to: '2026-12-26', dayKey: 'contact.holiday.dec25_26', valueKey: 'contact.holiday.closed', closed: true },
+  { from: '2026-12-31', dayKey: 'contact.holiday.dec31', valueKey: 'contact.holiday.dec31_value' },
+  { from: '2027-01-01', to: '2027-01-08', dayKey: 'contact.holiday.jan', valueKey: 'contact.holiday.closed', closed: true },
+];
+
+/**
+ * Today where the shop is, not where the server is. Oxygen runs in UTC, so a
+ * Montréal evening would otherwise already count as tomorrow.
+ * @param {Date} [now]
+ */
+function montrealToday(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Montreal',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/**
+ * ISO dates compare correctly as plain strings, so a row survives while today
+ * has not passed its last day.
+ * @param {string} [today]
+ */
+export function upcomingHolidayHours(today = montrealToday()) {
+  return HOLIDAY_HOURS.filter((row) => (row.to ?? row.from) >= today);
+}
+
 const CONTACT_HERO_CHIPS = [
   { Icon: IconLollipop, fill: '#fff', bg: 'guimauve' },
   { Icon: IconStar, fill: '#E55A7E', bg: 'melon' },
@@ -124,7 +163,7 @@ const CONTACT_HERO_CHIPS = [
   { Icon: IconBear, fill: '#41A500', bg: 'guimauve' },
 ];
 
-function StoreMap({ apiKey }) {
+function StoreMap({ apiKey, holidayHours }) {
   const mapSrc = apiKey
     ? `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=366+rue+de+Castelnau+Est,+Montréal,+QC&zoom=16&language=fr`
     : null;
@@ -155,6 +194,24 @@ function StoreMap({ apiKey }) {
           </div>
         </div>
       </section>
+
+      {holidayHours?.length ? (
+        <section className="holiday-hours-band" aria-labelledby="holiday-hours-title">
+          <div className="holiday-hours-card">
+            <span className="holiday-hours-eyebrow">{t('contact.holiday.eyebrow')}</span>
+            <h2 id="holiday-hours-title">{t('contact.holiday.title')}</h2>
+            <dl className="contact-hours">
+              {holidayHours.map((row) => (
+                <div className="contact-hours-row" key={row.from}>
+                  <dt>{t(row.dayKey)}</dt>
+                  <dd className={row.closed ? 'is-closed' : undefined}>{t(row.valueKey)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="holiday-hours-note">{t('contact.holiday.reopen')}</p>
+          </div>
+        </section>
+      ) : null}
 
       <section className="bold-section">
         <div className="cat-grid contact-info-grid">

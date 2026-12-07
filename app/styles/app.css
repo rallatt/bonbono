@@ -3953,3 +3953,45 @@ a.tab-pill:hover {
   letter-spacing: normal;
   margin-top: 0.2rem;
 }
+
+/* The Fêtes schedule. Temporary by design — the route stops rendering it once
+   the last date is past. */
+.holiday-hours-band {
+  margin: 0 auto 1.5rem;
+  max-width: var(--page-max);
+  padding: 0 1.25rem;
+}
+
+.holiday-hours-card {
+  background: #F8DAE7;
+  border: 3px solid #B3345A;
+  border-radius: 1.2rem;
+  box-shadow: 6px 6px 0 #B3345A;
+  padding: clamp(1.1rem, 0.9rem + 1vw, 1.6rem) clamp(1.1rem, 0.9rem + 1vw, 1.75rem);
+}
+
+.holiday-hours-eyebrow {
+  color: #B3345A;
+  display: block;
+  font-family: 'Paytone One', cursive;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.holiday-hours-card h2 {
+  color: #14301C;
+  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.75rem);
+  margin: 0.3rem 0 0.75rem;
+}
+
+.holiday-hours-card .contact-hours-row {
+  border-top-color: #E8BCCD;
+}
+
+.holiday-hours-note {
+  color: #14301C;
+  font-family: 'Fredoka', system-ui, sans-serif;
+  letter-spacing: normal;
+  margin: 0.85rem 0 0;
+}
