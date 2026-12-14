@@ -3665,7 +3665,7 @@ a.tab-pill:hover {
 }
 /*
 * --------------------------------------------------
-* Promo popup + the 2027 calendars band
+* Promo popup
 * --------------------------------------------------
 */
 
@@ -3771,49 +3771,6 @@ a.tab-pill:hover {
   .promo-card {
     animation: promo-pop 240ms ease-out;
   }
-}
-
-.calendar-band {
-  align-items: center;
-  background: #F8DAE7;
-  border: 3px solid #176131;
-  border-radius: 1.4rem;
-  box-shadow: 7px 7px 0 #176131;
-  display: grid;
-  gap: clamp(1.25rem, 1rem + 2vw, 2.5rem);
-  grid-template-columns: 1fr;
-  margin: 2.5rem auto;
-  max-width: var(--page-max);
-  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
-
-  @media (min-width: 62em) {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  }
-}
-
-.calendar-band .season-band-eyebrow {
-  color: #176131;
-}
-
-.calendar-band h2 {
-  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
-  margin: 0.5rem 0 0.6rem;
-}
-
-.calendar-band p {
-  color: #14301C;
-  font-family: 'Fredoka', system-ui, sans-serif;
-  letter-spacing: normal;
-  margin-bottom: 1.35rem;
-  max-width: 42ch;
-}
-
-.season-pick--calendar {
-  border-color: #176131;
-}
-
-.season-pick--calendar:hover {
-  box-shadow: 0 0 0 3px #C8F4AE;
 }
 
 /*

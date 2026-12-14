@@ -187,10 +187,6 @@ export const fr = {
   'promo.bf.cta': 'Voir les calendriers',
   'promo.bf.close': 'Fermer',
 
-  'home.calendars.eyebrow': 'Tout juste arrivés',
-  'home.calendars.title': 'Les calendriers 2027 sont arrivés',
-  'home.calendars.paragraph': "Muraux, de bureau, illustrés ici au Québec ou ailleurs — de quoi planifier l'année sans perdre le nord.",
-  'home.calendars.cta': 'Voir les calendriers',
 
   'home.season.eyebrow': 'Temps des Fêtes',
   'home.season.title': "Remplir les bas de Noël : c'est ici que ça se passe!",
