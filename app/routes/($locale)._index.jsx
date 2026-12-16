@@ -32,24 +32,31 @@ const SEASON_COLLECTION = 'temps-des-fetes-bonbono';
 // collection, not a second catalogue.
 const SEASON_PICKS = 4;
 
-// Hand-picked to lead the seasonal band; the rest follow in best-selling order.
+// Hand-picked to lead the seasonal band, in display order. Looked up by ID, so
+// they don't have to belong to SEASON_COLLECTION. One that is sold out or not
+// published to Bonbono is replaced by a best seller from the collection.
 const SEASON_PINNED = [
-  'calendrier-de-lavent-bonbono',
-  'calendrier-de-lavent-swedish-candies-bonbono',
+  'gid://shopify/Product/10308177231925', // Ovales sucrés banane et toffee - Bubs
+  'gid://shopify/Product/15567090778165', // Bougie Conifères + Figue - Moodgie
+  'gid://shopify/Product/15515456700469', // Panettone à l'érable - Nonna Grazia
+  'gid://shopify/Product/7989707341877', // Tasse avec boîte, Skieurs - PPD
 ];
 
 /**
- * Pinned products first, then the rest. Anything without a photo is dropped —
- * the band is a shop window and a blank tile reads as broken.
- * @param {Array<{handle: string, featuredImage?: unknown}>} products
+ * Pinned products first, then the collection's best sellers. Anything without
+ * a photo is dropped — the band is a shop window and a blank tile reads as
+ * broken.
+ * @param {{pinned?: Array<object | null>, collection?: {products?: {nodes: object[]}}}} data
  */
-function orderSeasonPicks(products) {
-  const shown = products.filter((product) => product.featuredImage);
-  const rank = (product) => {
-    const pinned = SEASON_PINNED.indexOf(product.handle);
-    return pinned === -1 ? SEASON_PINNED.length : pinned;
-  };
-  return shown.sort((a, b) => rank(a) - rank(b));
+function orderSeasonPicks(data) {
+  const pinned = (data?.pinned ?? []).filter((product) => product?.id);
+  const pinnedIds = new Set(pinned.map((product) => product.id));
+  const rest = (data?.collection?.products?.nodes ?? []).filter(
+    (product) => !pinnedIds.has(product.id),
+  );
+  return filterVisibleProducts({ nodes: [...pinned, ...rest] }).nodes.filter(
+    (product) => product.featuredImage,
+  );
 }
 
 export async function loader({ context }) {
@@ -58,9 +65,8 @@ export async function loader({ context }) {
   const season = await context.storefront
     .query(SEASON_QUERY, {
       cache: context.storefront.CacheShort(),
-      variables: { first: 50, handle: SEASON_COLLECTION },
+      variables: { first: 50, handle: SEASON_COLLECTION, pinnedIds: SEASON_PINNED },
     })
-    .then((data) => filterVisibleProducts(data?.collection?.products)?.nodes ?? [])
     .then(orderSeasonPicks)
     .catch(() => []);
 
@@ -343,38 +349,45 @@ function InstagramFeed({ posts }) {
 /** @typedef {ReturnType<typeof useLoaderData<typeof loader>>} LoaderReturnData */
 
 const SEASON_QUERY = `#graphql
+  fragment SeasonPick on Product {
+    id
+    handle
+    title
+    productType
+    featuredImage {
+      id
+      url
+      altText
+      width
+      height
+    }
+    priceRange {
+      minVariantPrice {
+        amount
+        currencyCode
+      }
+    }
+    variants(first: 1) {
+      nodes {
+        id
+        availableForSale
+      }
+    }
+  }
   query HomepageSeason(
     $language: LanguageCode,
     $country: CountryCode,
     $first: Int!,
-    $handle: String!
+    $handle: String!,
+    $pinnedIds: [ID!]!
   ) @inContext(language: $language, country: $country) {
+    pinned: nodes(ids: $pinnedIds) {
+      ...SeasonPick
+    }
     collection(handle: $handle) {
       products(first: $first, sortKey: BEST_SELLING) {
         nodes {
-          id
-          handle
-          title
-          productType
-          featuredImage {
-            id
-            url
-            altText
-            width
-            height
-          }
-          priceRange {
-            minVariantPrice {
-              amount
-              currencyCode
-            }
-          }
-          variants(first: 1) {
-            nodes {
-              id
-              availableForSale
-            }
-          }
+          ...SeasonPick
         }
       }
     }
