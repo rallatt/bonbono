@@ -75,6 +75,7 @@ function PasswordForm() {
   return (
     <div className="pail-gate">
       <h1>{t('pail.gate.title')}</h1>
+      <p className="pail-test-note">{t('pail.test_note')}</p>
       <Form method="post">
         <label htmlFor="pail-password">{t('pail.gate.label')}</label>
         <input

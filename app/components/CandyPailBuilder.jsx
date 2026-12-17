@@ -81,67 +81,36 @@ export function CandyPailBuilder({candies, sizes}) {
     <div className="pail-page">
       <CandySprite candies={candies} />
       <div className="pail-inner">
-        <p className="pail-test-note">{t('pail.test_note')}</p>
         <header className="pail-header">
           <Floaters candies={candies} />
           <h1>{t('pail.title')}</h1>
           <p>{t('pail.intro', {grams: GRAMS_PER_PICK})}</p>
         </header>
 
-        <div className="pail-sizes" role="group" aria-label={t('pail.size')}>
-          {sizes.map((option) => (
-            <button
-              aria-pressed={option === size}
-              className="pail-size"
-              key={option.grams}
-              onClick={() => {
-                setSize(option);
-                changePicks(picks.slice(0, picksFor(option)));
-              }}
-              type="button"
-            >
-              <strong>{option.grams} g</strong>
-              <span>{t('pail.picks', {count: picksFor(option)})}</span>
-              <span>{price.format(option.price)}</span>
-            </button>
-          ))}
-        </div>
-
-        <div
-          className="pail-filters"
-          role="group"
-          aria-label={t('pail.filter')}
-        >
-          <button
-            aria-pressed={filters.length === 0}
-            onClick={() => setFilters([])}
-            type="button"
-          >
-            {t('pail.filter.all')}
-          </button>
-          {TRAITS.map((trait) => (
-            <button
-              aria-pressed={filters.includes(trait)}
-              key={trait}
-              onClick={() =>
-                setFilters(
-                  filters.includes(trait)
-                    ? filters.filter((other) => other !== trait)
-                    : [...filters, trait],
-                )
-              }
-              type="button"
-            >
-              {t(`pail.filter.${trait}`)}
-            </button>
-          ))}
-          <span aria-live="polite">
-            {t('pail.count', {count: matching.length})}
-          </span>
-        </div>
-
         <div className="pail-layout">
           <section className="pail-side">
+            <div
+              className="pail-sizes"
+              role="group"
+              aria-label={t('pail.size')}
+            >
+              {sizes.map((option) => (
+                <button
+                  aria-pressed={option === size}
+                  className="pail-size"
+                  key={option.grams}
+                  onClick={() => {
+                    setSize(option);
+                    changePicks(picks.slice(0, picksFor(option)));
+                  }}
+                  type="button"
+                >
+                  <strong>{option.grams} g</strong>
+                  <span>{t('pail.picks', {count: picksFor(option)})}</span>
+                  <span>{price.format(option.price)}</span>
+                </button>
+              ))}
+            </div>
             <PailPicture
               grams={size.grams}
               picks={picks}
@@ -176,21 +145,7 @@ export function CandyPailBuilder({candies, sizes}) {
                 {t('pail.empty')}
               </button>
             </div>
-            <ol className="pail-picks">
-              {picks.map((candy) => (
-                <li key={candy.id}>
-                  <CandyPiece candy={candy} size={34} />
-                  <span>{candy.name}</span>
-                  <button
-                    aria-label={t('pail.remove_aria', {name: candy.name})}
-                    onClick={() => toggle(candy)}
-                    type="button"
-                  >
-                    {t('pail.remove')}
-                  </button>
-                </li>
-              ))}
-            </ol>
+            <PickSlots onRemove={toggle} picks={picks} slots={slots} />
             <button
               className="pail-cta"
               disabled={left > 0}
@@ -203,13 +158,47 @@ export function CandyPailBuilder({candies, sizes}) {
           </section>
 
           <section className="pail-chooser">
-            <input
-              aria-label={t('pail.search')}
-              onChange={(event) => setTerm(event.target.value)}
-              placeholder={t('pail.search')}
-              type="search"
-              value={term}
-            />
+            <div className="pail-tools">
+              <input
+                aria-label={t('pail.search')}
+                onChange={(event) => setTerm(event.target.value)}
+                placeholder={t('pail.search_in', {count: matching.length})}
+                type="search"
+                value={term}
+              />
+              <div
+                className="pail-filters"
+                role="group"
+                aria-label={t('pail.filter')}
+              >
+                <button
+                  aria-pressed={filters.length === 0}
+                  onClick={() => setFilters([])}
+                  type="button"
+                >
+                  {t('pail.filter.all')}
+                </button>
+                {TRAITS.map((trait) => (
+                  <button
+                    aria-pressed={filters.includes(trait)}
+                    key={trait}
+                    onClick={() =>
+                      setFilters(
+                        filters.includes(trait)
+                          ? filters.filter((other) => other !== trait)
+                          : [...filters, trait],
+                      )
+                    }
+                    type="button"
+                  >
+                    {t(`pail.filter.${trait}`)}
+                  </button>
+                ))}
+              </div>
+              <span aria-live="polite" className="sr-only">
+                {t('pail.count', {count: shown.length})}
+              </span>
+            </div>
             <ul className="pail-candies">
               {shown.map((candy) => (
                 <CandyCard
@@ -229,10 +218,41 @@ export function CandyPailBuilder({candies, sizes}) {
             <p className="pail-small">{t('pail.illustration')}</p>
             <p className="pail-small">{t('pail.allergens')}</p>
           </section>
+
+          {/* On a phone the pail scrolls away, so the picks follow along. */}
+          <div className="pail-bar">
+            <PickSlots onRemove={toggle} picks={picks} slots={slots} />
+          </div>
         </div>
       </div>
       <SwapDialog dialogRef={swapDialog} onConfirm={() => setPreview(true)} />
     </div>
+  );
+}
+
+/** The pail's contents at a glance: one tile per pick, tap to take it out. */
+function PickSlots({onRemove, picks, slots}) {
+  return (
+    <ol className="pail-slots">
+      {Array.from({length: slots}, (_, slot) => {
+        const candy = picks[slot];
+        return (
+          <li key={candy?.id ?? `free-${slots - slot}`}>
+            {candy && (
+              <button
+                aria-label={t('pail.remove_aria', {name: candy.name})}
+                onClick={() => onRemove(candy)}
+                title={t('pail.remove_aria', {name: candy.name})}
+                type="button"
+              >
+                <CandyPiece candy={candy} size={32} />
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

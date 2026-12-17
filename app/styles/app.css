@@ -3975,7 +3975,7 @@ a.tab-pill:hover {
 .pail-inner {
   margin: 0 auto;
   max-width: var(--page-max);
-  padding: 1.25rem 1.25rem 4rem;
+  padding: 0.75rem 1.25rem 4rem;
 }
 
 .candy-sprite {
@@ -4023,13 +4023,11 @@ a.tab-pill:hover {
 
 .pail-test-note {
   background: #176131;
-  border-radius: 100px;
+  border-radius: 1rem;
   color: #fff;
   font-size: 0.95rem;
-  margin: 0 auto;
-  padding: 0.35rem 1.1rem;
-  text-align: center;
-  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.5rem 1rem;
 }
 
 .pail-page button,
@@ -4052,21 +4050,21 @@ a.tab-pill:hover {
 }
 
 .pail-header {
-  padding: 2rem 0 1.5rem;
+  padding: 0.75rem 0 1.25rem;
   position: relative;
   text-align: center;
 }
 
 .pail-header h1 {
-  font-size: clamp(2.1rem, 5vw, 3.4rem);
-  margin: 0 auto 0.5rem;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0 auto 0.25rem;
   max-width: 14em;
   text-wrap: balance;
 }
 
 .pail-header p {
   margin: 0 auto;
-  max-width: 30em;
+  max-width: none;
   text-wrap: balance;
 }
 
@@ -4075,12 +4073,12 @@ a.tab-pill:hover {
   position: absolute;
 }
 
-.pail-floaters span:nth-child(1) { left: 1%; top: 14%; }
-.pail-floaters span:nth-child(2) { animation-delay: -2s; left: 8%; top: 62%; }
+.pail-floaters span:nth-child(1) { left: 1%; top: 6%; }
+.pail-floaters span:nth-child(2) { animation-delay: -2s; left: 8%; top: 42%; }
 .pail-floaters span:nth-child(3) { animation-delay: -4s; left: 14%; top: 2%; }
-.pail-floaters span:nth-child(4) { animation-delay: -1s; right: 14%; top: 62%; }
+.pail-floaters span:nth-child(4) { animation-delay: -1s; right: 14%; top: 42%; }
 .pail-floaters span:nth-child(5) { animation-delay: -3s; right: 8%; top: 4%; }
-.pail-floaters span:nth-child(6) { animation-delay: -5s; right: 1%; top: 50%; }
+.pail-floaters span:nth-child(6) { animation-delay: -5s; right: 1%; top: 36%; }
 
 /* No room beside the title on a phone. */
 @media (max-width: 60em) {
@@ -4095,40 +4093,36 @@ a.tab-pill:hover {
 }
 
 .pail-sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  justify-content: center;
-  margin-bottom: 2rem;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0.75rem;
 }
 
 .pail-size {
   background: #fff;
   border: 3px solid #176131;
-  border-radius: 1.2rem;
+  border-radius: 1rem;
   color: #176131;
-  display: grid;
-  flex: 1 1 130px;
+  display: flex;
+  flex-wrap: wrap;
   font-size: 1rem;
-  max-width: 190px;
-  padding: 0.8rem 1rem;
-  text-align: center;
-  transition: box-shadow 160ms ease, transform 160ms ease;
+  gap: 0 0.6rem;
+  justify-content: center;
+  line-height: 1.3;
+  padding: 0.4rem 0.5rem;
 }
 
 .pail-size strong {
+  flex-basis: 100%;
   font-family: 'Paytone One', cursive;
-  font-size: 1.6rem;
+  font-size: 1.25rem;
   font-weight: 400;
 }
 
-.pail-size:hover {
-  transform: translateY(-3px);
-}
-
 .pail-size[aria-pressed='true'] {
-  background: #C8F4AE;
-  box-shadow: 6px 6px 0 #176131;
+  background: #176131;
+  color: #fff;
 }
 
 .pail-layout {
@@ -4142,7 +4136,8 @@ a.tab-pill:hover {
   border: 3px solid #176131;
   border-radius: 1.6rem;
   box-shadow: 6px 6px 0 #176131;
-  padding: 1.25rem;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
 }
 
 @media (min-width: 48em) {
@@ -4162,14 +4157,15 @@ a.tab-pill:hover {
 
 .pail-picture {
   display: block;
+  /* Gives way on short windows, so the whole panel stays in view. */
+  height: clamp(170px, calc(100vh - 570px), 400px);
   margin: 0 auto;
-  max-width: 300px;
-  width: 100%;
+  max-width: 100%;
 }
 
 @media (max-width: 47.99em) {
   .pail-picture {
-    max-width: 230px;
+    height: 230px;
   }
 }
 
@@ -4205,8 +4201,8 @@ a.tab-pill:hover {
 .pail-status {
   color: #176131;
   font-family: 'Paytone One', cursive;
-  font-size: 1.15rem;
-  margin: 0.5rem 0 0.75rem;
+  font-size: 1.1rem;
+  margin: 0.25rem 0 0.5rem;
   text-align: center;
 }
 
@@ -4218,18 +4214,42 @@ a.tab-pill:hover {
 }
 
 .pail-mixes {
+  gap: 0.35rem;
   justify-content: center;
-  margin-bottom: 1rem;
 }
 
-.pail-filters {
-  align-items: center;
-  justify-content: center;
-  margin: 0 0 1.5rem;
+.pail-page .pail-mixes button {
+  font-size: 0.95rem;
+  padding-inline: 0.65rem;
 }
 
-.pail-filters span {
-  padding-left: 0.4rem;
+.pail-tools {
+  /* Solid, because the candy cards slide underneath. */
+  background: #F8DAE7;
+  border-radius: 0 0 1.2rem 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+  position: sticky;
+  top: calc(var(--header-height) + 1rem);
+  z-index: 2;
+}
+
+/* Hides the cards in the gap between the site header and the tools. */
+.pail-tools::before {
+  background: #F8DAE7;
+  bottom: 100%;
+  content: '';
+  height: 1rem;
+  inset-inline: 0;
+  position: absolute;
+}
+
+.pail-chooser .pail-tools input {
+  flex: 1 1 220px;
+  min-height: 46px;
+  width: auto;
 }
 
 .pail-mixes button,
@@ -4260,38 +4280,91 @@ a.tab-pill:hover {
   padding: 0;
 }
 
-.pail-picks {
+.pail-slots {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0.75rem 0;
   padding: 0;
 }
 
-.pail-picks li {
-  align-items: center;
-  border-top: 1px solid #8CCB74;
-  display: flex;
-  gap: 0.6rem;
+.pail-slots li {
+  border: 2px dashed #6FA862;
+  border-radius: 0.8rem;
+  flex: 0 1 48px;
+  height: 48px;
   margin: 0;
-  min-height: 46px;
-}
-
-.pail-picks span {
-  flex: 1;
-  line-height: 1.2;
   min-width: 0;
 }
 
-.pail-picks svg {
-  flex: none;
+.pail-slots li:has(button) {
+  background: #FCE6EE;
+  border: 0;
 }
 
-.pail-picks button {
+.pail-slots button {
+  animation: pail-pop 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
   background: none;
   border: 0;
-  color: #9C2349;
-  font-size: 0.95rem;
-  min-height: 44px;
-  text-decoration: underline;
+  display: grid;
+  height: 100%;
+  padding: 0;
+  place-items: center;
+  position: relative;
+  width: 100%;
+}
+
+.pail-slots button span {
+  background: #9C2349;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 14px;
+  height: 17px;
+  line-height: 16px;
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  width: 17px;
+}
+
+.pail-bar {
+  background: #C8F4AE;
+  border: 3px solid #176131;
+  border-radius: 1.2rem;
+  bottom: 0.5rem;
+  padding: 0 0.6rem;
+  position: sticky;
+  z-index: 3;
+}
+
+.pail-bar .pail-slots {
+  margin: 0.6rem 0;
+}
+
+@media (min-width: 48em) {
+  .pail-bar {
+    display: none;
+  }
+}
+
+@media (max-width: 47.99em) {
+  .pail-filters {
+    gap: 0.4rem;
+  }
+
+  .pail-page .pail-filters button {
+    padding-inline: 0.65rem;
+  }
+
+  .pail-tools {
+    padding-top: 0.6rem;
+    top: var(--header-height);
+  }
+
+  .pail-tools::before {
+    display: none;
+  }
 }
 
 .pail-cta {
@@ -4324,7 +4397,7 @@ a.tab-pill:hover {
   gap: 0.6rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   list-style: none;
-  margin: 1rem 0 0;
+  margin: 0.4rem 0 0;
   padding: 0;
 }
 
