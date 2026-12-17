@@ -26,7 +26,7 @@ export const picksFor = (size) => size.grams / GRAMS_PER_PICK;
  *
  * @typedef {{
  *   id: string, name: string, about: string, looks: string[][],
- *   sugared?: boolean, swedish?: boolean, vegan?: boolean, sour?: boolean,
+ *   swedish?: boolean, vegan?: boolean, sour?: boolean,
  * }} Candy
  * @type {Candy[]}
  */
@@ -49,7 +49,6 @@ export const CANDIES = [
     about:
       'Des anneaux de jujube à la pomme verte, roulés dans le sucre suret. Ça pique d’abord, puis la pomme prend le dessus.',
     looks: [['ring', '#8fd14a', '#e9f4b0']],
-    sugared: true,
     sour: true,
   },
   {
@@ -61,7 +60,6 @@ export const CANDIES = [
       ['octagon', '#ff9a9a'],
       ['octagon', '#6fd6c6'],
     ],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -71,7 +69,6 @@ export const CANDIES = [
     about:
       'Un petit dôme suédois : gelée de fraise sucrée sur le dessus, guimauve à la vanille en dessous. Le goût d’une fraise à la crème.',
     looks: [['dome', '#e3263c', '#fffaf0']],
-    sugared: true,
     swedish: true,
   },
   {
@@ -96,7 +93,6 @@ export const CANDIES = [
       ['bottle', '#2d7fd3', '#ff8fb4'],
       ['bottle', '#4fae3a', '#ffd02e'],
     ],
-    sugared: true,
     sour: true,
   },
   {
@@ -116,7 +112,7 @@ export const CANDIES = [
     name: 'Bubs banane et caramel',
     about:
       'L’ovale suédois culte : une moitié banane, une moitié caramel toffee. Mousseux et fondant, comme un dessert à la banane.',
-    looks: [['oval', '#cbb09a', '#ffe02e']],
+    looks: [['ovaldown', '#cbb09a', '#ffe02e']],
     swedish: true,
     vegan: true,
   },
@@ -126,7 +122,6 @@ export const CANDIES = [
     about:
       'Un crâne en deux tons, brun cola et crème, saupoudré de sucre. Goût de cola froid avec une petite pointe acidulée.',
     looks: [['skull', '#e9dcb8', '#9a5530']],
-    sugared: true,
     swedish: true,
     vegan: true,
   },
@@ -145,7 +140,6 @@ export const CANDIES = [
     about:
       'Un crâne géant rouge et jaune, couvert de sucre acidulé. Moelleux, fruité et franchement suret.',
     looks: [['skull', '#ee4763', '#ffd93a']],
-    sugared: true,
     swedish: true,
     vegan: true,
     sour: true,
@@ -155,7 +149,7 @@ export const CANDIES = [
     name: 'Bubs fraise des bois et grenade',
     about:
       'Un ovale rose en deux tons, mousseux et fondant. La fraise sauvage adoucit le côté vif de la grenade.',
-    looks: [['oval', '#f9cfdb', '#ee8fb6']],
+    looks: [['ovaldown', '#f9c3d4', '#e97fab']],
     swedish: true,
     vegan: true,
   },
@@ -165,7 +159,6 @@ export const CANDIES = [
     about:
       'De petits ovales mousseux à la poire, vert tendre et givrés. Frais, juteux et acidulés.',
     looks: [['oval', '#b9e0b0']],
-    sugared: true,
     swedish: true,
     vegan: true,
     sour: true,
@@ -176,7 +169,6 @@ export const CANDIES = [
     about:
       'Une mousse gélifiée en triangle, jaune et vert pâle. Goût de fruits mélangés, texture de guimauve dense, enrobage suret.',
     looks: [['triangle', '#b9cfa5', '#ffe01f']],
-    sugared: true,
     swedish: true,
     vegan: true,
     sour: true,
@@ -202,7 +194,6 @@ export const CANDIES = [
     about:
       'De petits dômes roses à base blanche, givrés de sucre. Guimauve légère au goût de fraise à la crème.',
     looks: [['dome', '#ee8fb0', '#fffaf0']],
-    sugared: true,
   },
   {
     id: '8161104625717',
@@ -210,7 +201,6 @@ export const CANDIES = [
     about:
       'Ils ont l’air de cornichons, bosses comprises. Jujube vert couvert de cristaux surs, pour les palais courageux.',
     looks: [['pickle', '#35a53a']],
-    sugared: true,
     sour: true,
   },
   {
@@ -219,7 +209,6 @@ export const CANDIES = [
     about:
       'Des mini crânes suédois roses, moelleux et poudrés de sucre. Une fraise douce et bonbon.',
     looks: [['skull', '#f0929c']],
-    sugared: true,
     swedish: true,
     vegan: true,
   },
@@ -233,7 +222,6 @@ export const CANDIES = [
       ['dino', '#e3263c'],
       ['dino', '#ff8c2b'],
     ],
-    sugared: true,
     vegan: true,
     sour: true,
   },
@@ -257,7 +245,6 @@ export const CANDIES = [
     about:
       'Des bouteilles au goût de cola, couvertes de sucre pétillant. Comme une gorgée de boisson gazeuse à mâcher.',
     looks: [['bottle', '#e2b173', '#7a3b1c']],
-    sugared: true,
   },
   {
     id: '15501724188725',
@@ -331,7 +318,6 @@ export const CANDIES = [
     about:
       '« Soda aux fruits » en suédois. Une bouteille turquoise givrée de sucre, au goût de boisson gazeuse aux fruits.',
     looks: [['bottle', '#63cfae']],
-    sugared: true,
     swedish: true,
   },
   {
@@ -345,7 +331,6 @@ export const CANDIES = [
       ['mitten', '#2f7a34'],
       ['ball', '#fdf8ec'],
     ],
-    sugared: true,
     sour: true,
   },
   {
@@ -384,7 +369,6 @@ export const CANDIES = [
     about:
       'Une rondelle vert vif au cœur pâle, enrobée de sucre. Jujube tendre, frais et légèrement acidulé.',
     looks: [['kiwi', '#79cc33', '#f3f7c9']],
-    sugared: true,
   },
   {
     id: '15514751336501',
@@ -392,7 +376,6 @@ export const CANDIES = [
     about:
       'Une demi-lune mauve roulée dans le sucre. Le goût raisin des sucettes glacées, en version tendre.',
     looks: [['slice', '#7b3aa6', '#a568cc']],
-    sugared: true,
     vegan: true,
   },
   {
@@ -428,7 +411,6 @@ export const CANDIES = [
     about:
       '« Klockor » veut dire horloges. Un grand rond moitié cola, moitié citron, couvert de sucre suret. Comme un cola avec sa tranche de citron.',
     looks: [['clock', '#6b2f1e', '#f0b23c']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -438,7 +420,6 @@ export const CANDIES = [
     about:
       'Un petit oreiller rose et vert au melon d’eau. Mousseux dedans, poudré de sucre acidulé dehors.',
     looks: [['pillow', '#e98a9c', '#a9e6b0']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -452,7 +433,6 @@ export const CANDIES = [
       ['rod', '#3aa04a', '#d6336c', '#fffaf0'],
       ['rod', '#f3b81f', '#2c6e9b', '#fffaf0'],
     ],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -462,7 +442,6 @@ export const CANDIES = [
     about:
       'Un bâtonnet suret lime et mauve, au cœur bleu tout mou. Goût de boisson énergisante : acidulé, sucré, un peu électrique.',
     looks: [['rod', '#9a5f86', '#c3d62c', '#35b3ea']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -472,7 +451,6 @@ export const CANDIES = [
     about:
       'Un bâtonnet dodu, rouge cerise d’un côté, vert lime de l’autre. L’extérieur pique, le cœur crémeux calme le jeu.',
     looks: [['rod', '#e3263c', '#4db34a', '#fffaf0']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -487,7 +465,6 @@ export const CANDIES = [
       ['berry', '#9b3168'],
       ['berry', '#8fa65a'],
     ],
-    sugared: true,
     swedish: true,
   },
   {
@@ -496,7 +473,6 @@ export const CANDIES = [
     about:
       'De grosses fraises en gelée, rouge vif à tête verte, roulées dans le sucre. Le goût de la confiture de fraises.',
     looks: [['strawberry', '#dd2a30', '#3fc43a']],
-    sugared: true,
     swedish: true,
     vegan: true,
   },
@@ -506,7 +482,6 @@ export const CANDIES = [
     about:
       'Des pastilles de gelée en dégradé de vert, givrées de sucre. Une pomme verte douce plutôt que sure.',
     looks: [['oval', '#d3d98a', '#7aa63a']],
-    sugared: true,
     swedish: true,
     vegan: true,
   },
@@ -516,8 +491,8 @@ export const CANDIES = [
     about:
       'Dauphins, poissons et hippocampes arc-en-ciel. Jujube mousseux et fruité, sans acidité.',
     looks: [
-      ['dolphin', '#3b7fd0', '#ffc653'],
       ['fish', '#ff5f8f', '#ffc44a'],
+      ['fish', '#3b7fd0', '#ffc653'],
       ['fish', '#f7547f', '#6d9fd8'],
     ],
     swedish: true,
@@ -528,7 +503,6 @@ export const CANDIES = [
     about:
       'Une mangue de jujube bien orange, enrobée de sucre suret. Sucrée, tropicale et acidulée.',
     looks: [['mango', '#ffab1c']],
-    sugared: true,
     sour: true,
   },
   {
@@ -537,7 +511,6 @@ export const CANDIES = [
     about:
       'Une longue langue jaune et bleue, couverte de sucre bien sur. Elle fait grimacer, puis le fruit arrive.',
     looks: [['tongue', '#dcdc3a', '#4a7fc6']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -577,7 +550,6 @@ export const CANDIES = [
       ['slice', '#ff7a2a', '#ffa659'],
       ['ring', '#ffb13b', '#ffe0a1'],
     ],
-    sugared: true,
     sour: true,
   },
   {
@@ -624,7 +596,6 @@ export const CANDIES = [
     about:
       'Le soda à la poire suédois, en bouteille de gelée jaune et verte. Doux, parfumé et givré de sucre.',
     looks: [['bottle', '#f1c24a', '#6cc356']],
-    sugared: true,
     swedish: true,
   },
   {
@@ -633,7 +604,6 @@ export const CANDIES = [
     about:
       'Des jumeaux souriants à la poire, vert pomme et couverts de sucre suret. Frais et juteux.',
     looks: [['twin', '#6fdd62']],
-    sugared: true,
     swedish: true,
     vegan: true,
     sour: true,
@@ -660,7 +630,6 @@ export const CANDIES = [
     about:
       'Des jumeaux souriants roses, à la framboise. Givrés de sucre suret, tendres en dedans.',
     looks: [['twin', '#f47a9b']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -683,7 +652,6 @@ export const CANDIES = [
     about:
       'Un ovale suédois marqué d’un S, moitié citron, moitié framboise. Très acidulé : ça pince dès la première seconde.',
     looks: [['sour', '#f04a55', '#fdc32c']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -693,7 +661,6 @@ export const CANDIES = [
     about:
       'Un grand ovale rouge et vert à la fraise, couvert de poudre bien sure. Pour les vrais amateurs d’acidulé.',
     looks: [['sour', '#e2635a', '#5a9460']],
-    sugared: true,
     swedish: true,
     vegan: true,
     sour: true,
@@ -704,7 +671,6 @@ export const CANDIES = [
     about:
       'Un ovale orange corail à la pêche mûre, sous une couche très acidulée. Sur, puis juteux.',
     looks: [['sour', '#f4664a', '#f9a27c']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -714,7 +680,6 @@ export const CANDIES = [
     about:
       'Une moitié pêche, une moitié cola, et beaucoup de poudre sure. Un mariage bizarre qui marche très bien.',
     looks: [['sour', '#8a4a2c', '#f5ad62']],
-    sugared: true,
     swedish: true,
     vegan: true,
     sour: true,
@@ -729,7 +694,6 @@ export const CANDIES = [
       ['tree', '#e3263c'],
       ['gingerbread', '#fffdf6'],
     ],
-    sugared: true,
   },
   {
     id: '15413846671413',
@@ -741,7 +705,6 @@ export const CANDIES = [
       ['gubbe', '#f9bd22'],
       ['gubbe', '#86c63a'],
     ],
-    sugared: true,
     swedish: true,
   },
   {
@@ -750,7 +713,6 @@ export const CANDIES = [
     about:
       'Des étoiles en trois étages, rouge, blanc et bleu, couvertes de sucre. Fruitées, sucrées et un peu acidulées.',
     looks: [['star', '#f0524c', '#f4ded2', '#4fb2e0']],
-    sugared: true,
     swedish: true,
   },
   {
@@ -759,7 +721,6 @@ export const CANDIES = [
     about:
       'De petites tartelettes rouges sur base blanche. Fraise surette dessus, guimauve douce dessous.',
     looks: [['tart', '#e94b47', '#fffaf0']],
-    sugared: true,
     sour: true,
   },
   {
@@ -775,7 +736,6 @@ export const CANDIES = [
     about:
       'Une tranche rose à pelure verte, sous une croûte de sucre suret. Juteuse, acidulée, un classique de l’été.',
     looks: [['melon', '#f2506a', '#4fb34a']],
-    sugared: true,
     sour: true,
   },
   {
@@ -784,7 +744,6 @@ export const CANDIES = [
     about:
       'Un grand triangle jaune au citron, poudré de sucre suret. Vif et franc, comme une limonade pas trop sucrée.',
     looks: [['triangle', '#f3df33']],
-    sugared: true,
     swedish: true,
     sour: true,
   },
@@ -806,7 +765,6 @@ export const CANDIES = [
     about:
       'Un tube rouge au cœur blanc crémeux. Fraise acidulée à l’extérieur, douce au milieu.',
     looks: [['rod', '#dc3434', '#dc3434', '#fffaf0']],
-    sugared: true,
     swedish: true,
     sour: true,
   },

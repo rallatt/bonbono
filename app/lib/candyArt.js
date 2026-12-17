@@ -1,370 +1,437 @@
 /**
- * The candy drawings, on a 40×40 grid. Each shape is an outline filled with
- * the candy's own colours; CandySprite adds the gloss, the sugar and the edge
- * on top, so every candy is lit the same way.
+ * The candy drawings, on a 40×40 grid. Flat colour and simple shapes, with
+ * one or two details to make each candy recognisable: no outlines, gloss or
+ * texture.
  *
- * - `d`: outline
- * - `flow`: which way two colours blend: 'h' across, 'v' down
- * - `hard`: colours meet on a line instead of fading into each other
- * - `extra(colours)`: details drawn over the outline
+ * - `d`: the body, filled with the candy's colours. Two colours or more are
+ *   split evenly, across by default or down with `down`; `at` moves the line.
+ * - `solid`: the body takes the first colour only (or this fixed colour)
+ * - `stroke`: the body is a line this thick instead of a filled outline
+ * - `holes`: overlapping parts of the body are cut out
+ * - `core`: the last colour is the filling, so it stays out of the body
+ * - `under(colours)` / `extra(colours)`: details behind / over the body
  */
-const HOLES = 'M14 14a3.2 3.2 0 1 0 .01 0zM26 14a3.2 3.2 0 1 0 .01 0z';
+const DARK = '#0000008c';
+const SHADE = '#0000002e';
+const LIGHT = '#ffffffa6';
 
-const dots = (fill, ...points) =>
-  points
-    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`)
-    .join('');
+const circle = (x, y, r) =>
+  `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0z`;
+const ellipse = (x, y, rx, ry) =>
+  `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0z`;
 
-const line = (d, stroke, width = 1.6) =>
-  `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fill = (color, d) => `<path d="${d}" fill="${color}"/>`;
+const dots = (color, ...points) =>
+  fill(color, points.map(([x, y, r]) => circle(x, y, r)).join(''));
+const line = (color, width, d) =>
+  `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-const SHADE = '#0000003d';
-const LIGHT = '#ffffff8c';
+const FACE = dots(DARK, [16.5, 13, 1.6], [23.5, 13, 1.6], [20, 16.5, 1.9]);
+const OVAL = ellipse(20, 20, 17, 12);
 
 export const CANDY_ART = {
   skull: {
-    d: `M20 2C10 2 3 8 3 16c0 4 2 6 5 8-1 2-1 4 1 5-1 4 1 8 4 8 4 0 4-4 7-4s3 4 7 4c3 0 5-4 4-8 2-1 2-3 1-5 3-2 5-4 5-8C37 8 30 2 20 2z${HOLES}`,
-    flow: 'h',
-  },
-  oval: {
-    d: 'M20 8c10 0 17 5 17 12s-7 12-17 12S3 27 3 20 10 8 20 8z',
-    flow: 'h',
+    d: 'M20 4C10 4 5 11 5 19c0 5 3 8 6 9v5q0 3 3 3h12q3 0 3-3v-5c3-1 6-4 6-9C35 11 30 4 20 4z',
     extra: () =>
-      line('M20 11c8 0 13 4 13 9s-5 9-13 9-13-4-13-9 5-9 13-9z', SHADE, 1),
+      dots('#fff', [13.5, 19, 4], [26.5, 19, 4]) + fill(DARK, 'M20 24l-2 4h4z'),
+  },
+  oval: {d: OVAL, extra: () => line(LIGHT, 2.5, 'M10 16q4-4 10-4')},
+  ovaldown: {
+    d: OVAL,
+    down: true,
+    extra: () => line(LIGHT, 2.5, 'M10 16q4-4 10-4'),
   },
   sour: {
-    d: 'M20 8c10 0 17 5 17 12s-7 12-17 12S3 27 3 20 10 8 20 8z',
-    flow: 'h',
+    d: OVAL,
+    down: true,
     extra: () =>
-      line(
-        'M25 15c-3-3-10-2-10 1.500 0 4 10 2.500 10 6.500 0 4-8 4-11 1',
-        LIGHT,
-        2,
-      ),
+      line('#ffffffd9', 2.6, 'M24 15.5c-3-2.5-8-1.5-8 1.5s8 3 8 6-5 4-8 1.5'),
   },
   clock: {
-    d: 'M20 4a16 16 0 1 0 .01 0z',
-    flow: 'v',
-    extra: () => line('M20 12v8l5 4', LIGHT, 1.8),
+    d: circle(20, 20, 16),
+    down: true,
+    extra: () => line('#ffffffd9', 2.6, 'M20 11v9l6 4'),
   },
   octagon: {
-    d: 'M13 4h14l9 9v14l-9 9H13l-9-9V13z',
-    extra: () =>
-      line(
-        'M14.500 8h11l6.500 6.500v11L25.500 32h-11L8 25.500v-11z',
-        LIGHT,
-        1.2,
-      ),
+    d: 'M14 4h12l10 10v12L26 36H14L4 26V14z',
+    extra: () => line(LIGHT, 2.5, 'M10 16l6-6h7'),
   },
   ring: {
-    d: 'M20 4a16 16 0 1 0 .01 0zM20 14.500a5.500 5.500 0 1 0 .01 0z',
-    flow: 'v',
+    d: circle(20, 20, 16) + circle(20, 20, 6),
+    holes: true,
+    down: true,
+    extra: () => line(LIGHT, 2.5, 'M9.5 17q2-6 8-8'),
   },
   kiwi: {
-    d: 'M20 6c10 0 16 6 16 14s-6 14-16 14S4 28 4 20 10 6 20 6z',
+    d: circle(20, 20, 16),
     solid: true,
     extra: ([, core]) =>
-      `<ellipse cx="20" cy="20" rx="7" ry="5.500" fill="${core}"/>`,
+      fill(core, ellipse(20, 20, 6, 5)) +
+      dots(
+        DARK,
+        [20, 11.5, 1.1],
+        [27, 15, 1.1],
+        [28, 23, 1.1],
+        [20, 28.5, 1.1],
+        [12, 23, 1.1],
+        [13, 15, 1.1],
+      ),
   },
   dome: {
-    d: 'M4 26C4 13 11 5 20 5s16 8 16 21v2q0 7-7 7H11q-7 0-7-7z',
-    flow: 'v',
-    hard: 0.62,
+    d: 'M4 24C4 12 11 5 20 5s16 7 16 19v4q0 6-6 6H10q-6 0-6-6z',
+    down: true,
+    at: 0.62,
+    extra: () => line(LIGHT, 3, 'M11 18q2-6 8-7'),
   },
   tart: {
-    d: 'M6 12q0-6 14-6t14 6l2 13q0 9-16 9T4 25z',
-    flow: 'v',
-    hard: 0.66,
-    extra: () =>
-      line('M20 9v8M13 10l3 7M27 10l-3 7M8 14l5 4M32 14l-5 4', LIGHT, 1.4),
+    d: 'M5 14q0-7 15-7t15 7l-2 14q-1 6-13 6T7 28z',
+    down: true,
+    at: 0.6,
+    extra: () => line(LIGHT, 2.2, 'M20 11v7M12 12.5l2 6M28 12.5l-2 6'),
   },
   cupcake: {
-    d: 'M20 4c9 0 15 5 15 11 0 3-2 4-3 5l-4 14q-8 3-16 0L8 20c-1-1-3-2-3-5C5 9 11 4 20 4z',
-    extra: () => line('M8 20q12 5 24 0M15 23l2 11M25 23l-2 11', SHADE, 1.4),
+    d: `${circle(20, 14, 11)}M8 19l3 14q.5 3 4 3h10q3.5 0 4-3l3-14z`,
+    extra: () =>
+      fill(SHADE, 'M8 19h24l-3 14q-.5 3-4 3H15q-3.5 0-4-3z') +
+      line(LIGHT, 2.5, 'M13 12q2-4 6-5'),
   },
   bottle: {
-    d: 'M16 3h8q1.500 0 1.500 2l-.5 5c0 4 5 6 5 12v12q0 4-4 4H14q-4 0-4-4V22c0-6 5-8 5-12l-.5-5q0-2 1.500-2z',
-    flow: 'v',
-    extra: () => line('M15.500 8h9', SHADE, 1.2),
+    d: 'M16 3h8v9c6 4 7 8 7 12v9q0 4-4 4H13q-4 0-4-4v-9c0-4 1-8 7-12z',
+    down: true,
+    extra: () => line(LIGHT, 2.5, 'M14 22q0-4 3-6'),
   },
   pearbottle: {
-    d: 'M17 3h6q2 0 2 3c0 6 7 9 7 18 0 8-5 13-12 13S8 32 8 24C8 15 15 12 15 6q0-3 2-3z',
-    extra: () => line('M15 8h10', SHADE, 1.2),
+    d: 'M16 3h8c0 8 8 11 8 21 0 8-5 13-12 13S8 32 8 24C8 14 16 11 16 3z',
+    extra: () => line(LIGHT, 2.5, 'M13 25q0-5 3-8'),
   },
   rod: {
-    d: 'M7 11.500L31 7.500c4-.5 6 3.500 6 8s-2 8-5 8.700L9 31c-4 1-7-4-7-9.500s2-9.500 5-10z',
-    flow: 'v',
-    hard: true,
+    d: 'M8 10h23q7 0 7 10t-7 10H8z',
+    down: true,
     core: true,
-    extra: (colors) =>
-      `<ellipse cx="8" cy="21.200" rx="4.600" ry="8" transform="rotate(-9 8 21.200)" fill="${colors[colors.length - 1]}" stroke="${SHADE}" stroke-width=".8"/>`,
+    extra: (colors) => {
+      const body = colors.slice(0, -1);
+      return (
+        fill(body[body.length - 1], ellipse(8, 20, 6, 10)) +
+        fill(colors[colors.length - 1], ellipse(8, 20, 4.2, 7.5))
+      );
+    },
   },
   roll: {
-    d: 'M20 5c9 0 17 6 17 14s-8 15-17 15S3 27 3 19 11 5 20 5z',
-    flow: 'v',
-    hard: 0.8,
-    extra: () =>
+    d: circle(20, 20, 16),
+    solid: true,
+    extra: ([, stripe]) =>
       line(
-        'M20 19c2-2 5 0 4 2-2 4-11 3-11-2 0-6 16-6 17 0 1 8-19 10-22 1-2-10 18-14 25-6',
-        SHADE,
-        1.5,
+        stripe,
+        2.6,
+        'M20 20c1-3 5-1 4 2-2 5-10 3-10-3 0-8 11-9 15-2 4 9-5 15-13 12',
       ),
   },
   laces: {
-    d: 'M5 12c6-8 24-9 30 0 3 5 2 14-3 18-7 5-19 5-25-1-4-4-5-12-2-17z',
-    extra: () =>
-      line(
-        'M8 13c8 4 4 14 10 19M13 9c9 5 2 15 11 22M20 7c8 6-1 14 9 21M27 9c6 5-2 10 6 16M6 21c8-4 20 6 27-2M9 28c5-6 14 3 21-5',
-        '#ffffff66',
-        1.4,
-      ) +
-      line(
-        'M10 11c8 5 3 13 10 20M17 8c8 5 0 14 10 21M24 8c7 6-2 12 7 18',
-        SHADE,
-        1.2,
-      ),
+    d: 'M5 13q15-10 30 0M5 20q15-10 30 0M5 27q15-10 30 0M5 34q15-10 30 0',
+    stroke: 4,
   },
   twist: {
-    d: 'M6 26c-3-3 0-6 3-6 0-4 3-6 6-5 0-4 4-6 7-4 1-4 5-6 8-3 4 0 6 4 4 7-2 2-4 2-5 2 0 4-3 6-6 5 0 4-4 6-7 4-1 4-6 4-10 0z',
-    extra: () => line('M10 19l5 7M16 14l5 8M23 10l5 8', SHADE, 1.5),
+    d: 'M8 32q-3-6 4-7-2-7 5-7-1-7 6-7 1-7 8-5',
+    stroke: 9,
+    extra: () => line(LIGHT, 2, 'M9 28l5 3M14 21l5 3M20 14l5 3'),
   },
   triangle: {
-    d: 'M17 6q3-4 6 0l13 22q2 5-3 6H7q-5-1-3-6z',
-    flow: 'v',
+    d: 'M16.5 6.5q3.5-5 7 0l13 22q3 6-4 6h-25q-7 0-4-6z',
+    down: true,
+    extra: () => line(LIGHT, 2.5, 'M13 21l5-8.5'),
   },
   pillow: {
-    d: 'M8 6q12 4 24 0 4 0 3 5-2 9 0 18 1 5-4 5-11-3-22 0-5 0-4-5 2-9 0-18-1-5 3-5z',
-    flow: 'v',
-    hard: 0.58,
+    d: 'M10 5q10 4 20 0 6 0 5 6-3 9 0 18 1 6-5 6-10-4-20 0-6 0-5-6 3-9 0-18-1-6 5-6z',
+    down: true,
+    extra: () => line(LIGHT, 2.5, 'M12 12q4 1 8 0'),
   },
   tongue: {
-    d: 'M13 7q7-5 14 0 3 3 3 8v13q0 9-10 9t-10-9V15q0-5 3-8z',
-    flow: 'v',
+    d: 'M20 3q10 0 10 10v14q0 10-10 10T10 27V13Q10 3 20 3z',
+    down: true,
+    extra: () => line(LIGHT, 2.5, 'M15 18v-5q0-4 4-5'),
   },
   twin: {
-    d: 'M20 4c10 0 17 7 17 15l-2 3c0 8-7 14-15 14S6 30 5 23l-2-3C2 11 10 4 20 4z',
+    d: circle(20, 20, 16),
     extra: () =>
-      line('M4 21l10-4 14-1 1 5 6 1', SHADE, 2) +
-      line('M13 28q7 5 13-1', SHADE, 2) +
-      dots(SHADE, [15, 23, 1.7], [23, 22.5, 1.7]),
+      fill(SHADE, 'M4 20A16 16 0 0 1 36 20q-4-6-10-6Q16 18 4 20z') +
+      dots(DARK, [15, 23, 1.8], [25, 23, 1.8]) +
+      line(DARK, 2, 'M15 28q5 4 10 0'),
   },
   star: {
-    d: 'M18 4q2-3 4 0l4 8 9 1q4 1 1 4l-7 6 2 9q0 4-4 3l-7-4-8 4q-4 1-3-3l1-9-6-6q-3-4 1-4l9-1z',
-    flow: 'v',
-    extra: () =>
-      line('M20 20V7M20 20l12-4M20 20l7 11M20 20l-7 11M20 20L8 16', LIGHT, 1.2),
+    d: 'M20 4l4.7 10.2 11.1 1.3-8.2 7.6 2.2 11L20 28.6l-9.8 5.5 2.2-11-8.2-7.6 11.1-1.3z',
+    down: true,
   },
   snowflake: {
-    d: 'M18 3h4v6l4-3 2 3-6 5v3l3-2 1-7 3 1v4l5-2 2 3-5 3 4 3-2 3-7-2-3 1 3 2 7-2 1 3-5 2 4 3-2 3-5-3-1 4-3-1v-6l-3-2v3l5 5-2 3-3-3v6h-4v-6l-4 3-2-3 6-5v-3l-3 2-1 7-3-1v-4l-5 3-2-3 5-3-4-3 2-3 7 2 3-1-3-2-7 2-1-3 5-2-5-3 2-3 5 2v-4l3-1 1 7 3 2v-3l-6-5 2-3 4 3z',
+    d: 'M20 4v32M6 12l28 16M34 12L6 28M15 6l5 5 5-5M15 34l5-5 5 5M5.5 18l6.5-2-1.5-7M34.5 22l-6.5 2 1.5 7M34.5 18l-6.5-2 1.5-7M5.5 22l6.5 2-1.5 7',
+    stroke: 3.4,
   },
   bear: {
-    d: 'M11 3c3 0 4 2 5 3q4-1 8 0c1-1 2-3 5-3 5 0 6 6 2 8 1 3 0 6-1 7 5 0 6 6 2 7 1 2 1 4 0 5 4 1 4 7-2 7-3 0-4-1-5-2q-5 1-10 0c-1 1-2 2-5 2-6 0-6-6-2-7-1-1-1-3 0-5-4-1-3-7 2-7-1-1-2-4-1-7-4-2-3-8 2-8z',
-    extra: () =>
-      dots(SHADE, [16.5, 12, 1.4], [23.5, 12, 1.4], [20, 15, 1.7]) +
-      line('M12 22q3 2 5 0M28 22q-3 2-5 0', SHADE, 1.3),
+    d:
+      circle(11.5, 8, 5) +
+      circle(28.5, 8, 5) +
+      circle(20, 13.5, 9.5) +
+      ellipse(20, 28.5, 12, 9),
+    extra: () => FACE + fill(LIGHT, ellipse(20, 29, 6, 5)),
   },
   worm: {
-    d: 'M4 24c4-12 10-17 15-11 4 5 4 12 7 11 3 0 3-6 6-10 3-3 7 0 6 4-2 9-6 15-12 15-8 0-9-13-13-13-2 0-3 4-4 7-2 4-7 2-5-3z',
-    flow: 'h',
-    extra: () =>
-      line(
-        'M9 16l5 5M14 12l2 6M21 18l-4 4M24 26l-4 3M28 27l1 6M31 20l5 3',
-        SHADE,
-        1.2,
-      ),
+    d: 'M6 27c4-16 10-16 14-4s10 8 14-11',
+    stroke: 9,
+    extra: () => dots(DARK, [33, 12, 1.4]),
   },
   fish: {
-    d: 'M3 19C8 10 20 8 28 16l7-6q3-1 2 3l-3 7 3 7q1 4-2 3l-7-6C20 32 8 29 3 19z',
-    flow: 'h',
+    d: 'M3 20C9 9 21 8 28 17l7-7q3-1 2 3l-3 7 3 7q1 4-2 3l-7-7C21 32 9 31 3 20z',
     extra: () =>
-      dots('#0008', [10, 18, 1.5]) +
-      line('M15 14q3 5 0 11M19 15q3 4 0 9M23 17q2 3 0 6', SHADE, 1.2),
-  },
-  dolphin: {
-    d: 'M3 33c0-12 6-21 17-22l3-5 4 6c5 1 8 4 10 8-3 1-6 0-8 0l-3 5-3-5C15 20 12 25 12 30l4 5-7-2z',
-    flow: 'h',
-    extra: () => dots('#0008', [29, 15.5, 1.2]),
+      dots(DARK, [10.5, 18, 1.8]) + line(LIGHT, 2.2, 'M17 14q3 6 0 12'),
   },
   dino: {
-    d: 'M6 8c0-4 4-6 8-5 4 0 6 3 6 7l1 4c8-1 13 5 15 12l2 6q-4 1-7-2l1 6h-6l-1-5h-7l-1 5h-6l1-8c-3-3-3-8-2-13H7q-2-2-1-7z',
-    extra: () =>
-      dots('#0008', [11, 7, 1.3]) +
-      line('M21 15l2-3 2 4 3-3 1 5 3-2 1 5', SHADE, 1.3),
+    d: 'M5 12q0-8 8-7 7 1 7 9 11 0 15 12l2 6-8-1v5h-6v-5h-7v5h-6V25q-1-4-1-7H7q-2-2-2-6z',
+    extra: () => dots(DARK, [11, 11, 1.7]) + line(LIGHT, 2.2, 'M22 19q5 1 7 5'),
   },
   pig: {
-    d: 'M20 5c3 0 5 0 7 1l6-3q2 0 1 4l-1 4c3 3 4 6 4 10 0 9-7 15-17 15S3 30 3 21c0-4 1-7 4-10L6 7q-1-4 1-4l6 3c2-1 4-1 7-1z',
+    d: `${circle(20, 21, 15)}M6 18l9-9L5 6zM34 18l1-12-10 3z`,
+    solid: true,
     extra: ([, snout]) =>
-      `<ellipse cx="20" cy="24" rx="7.500" ry="5.500" fill="${snout}" stroke="${SHADE}" stroke-width="1"/>` +
-      dots('#0007', [17, 24, 1.4], [23, 24, 1.4], [13, 16, 1.6], [27, 16, 1.6]),
+      fill(snout, ellipse(20, 25, 7.5, 5.5)) +
+      dots(
+        DARK,
+        [17.3, 25, 1.4],
+        [22.7, 25, 1.4],
+        [13.5, 17, 1.7],
+        [26.5, 17, 1.7],
+      ),
   },
   cow: {
-    d: 'M4 9l3-3 2 2q3-2 5 0l3 3h14q5 0 6 6l1 8-3 1-1-4-1 12h-5l-1-7h-8l-1 7h-5l-1-13q-4-1-6-4z',
+    d: 'M5 13q0-4 4-4h3q3 0 3 3h14q8 0 8 8v13q0 2-2 2h-3q-2 0-2-2v-6H18v6q0 2-2 2h-3q-2 0-2-2V20H8q-3-1-3-7z',
     solid: true,
     extra: ([, spots]) =>
-      `<g fill="${spots}"><ellipse cx="21" cy="16" rx="4" ry="3"/><ellipse cx="30" cy="20" rx="3" ry="4"/><ellipse cx="16" cy="25" rx="2.500" ry="3"/><ellipse cx="7" cy="13" rx="2" ry="1.600"/></g>` +
-      dots('#0008', [10.5, 10.5, 1]),
+      fill(
+        spots,
+        ellipse(22, 17, 4, 3) + ellipse(32, 23, 3, 4) + ellipse(14, 24, 2.5, 3),
+      ) + dots(DARK, [9, 13.5, 1.3]),
   },
   gubbe: {
-    d: 'M20 3a5.500 5.500 0 0 1 4 9.500l11 1q3 2 1 5l-9 1 2 14q-1 4-5 3l-4-11-4 11q-4 1-5-3l2-14-9-1q-2-3 1-5l11-1A5.500 5.500 0 0 1 20 3z',
+    d: 'M20 18v7M8 19q12-3 24 0M20 24l-6 10M20 24l6 10M20 9v1',
+    stroke: 7,
+    extra: ([color]) =>
+      dots(color, [20, 9, 6]) + dots(DARK, [18, 8.5, 1], [22, 8.5, 1]),
   },
   gingerbread: {
-    d: 'M20 3c5 0 8 3 8 7 0 2-1 4-2 5l8 0q4 3 0 7l-7 2 4 8q0 5-5 5l-6-6-6 6q-5 0-5-5l4-8-7-2q-4-4 0-7l8 0c-1-1-2-3-2-5 0-4 3-7 8-7z',
-    extra: () =>
-      dots(SHADE, [17, 9, 1.2], [23, 9, 1.2], [20, 18, 1.3], [20, 23, 1.3]) +
-      line('M17 12q3 2 6 0', SHADE, 1.2),
+    d: 'M20 17v9M9 19q11 2 22 0M20 26l-6 7M20 26l6 7',
+    stroke: 9,
+    extra: ([color]) =>
+      dots(color, [20, 9.5, 7]) +
+      dots(DARK, [17.5, 8.5, 1.1], [22.5, 8.5, 1.1]) +
+      dots(LIGHT, [20, 19, 1.4], [20, 24, 1.4]),
   },
   car: {
-    d: 'M2 22q0-4 4-5l5-1 4-5q2-2 5-2h6q3 0 5 3l3 4 2 1q3 1 2 5v5q0 3-3 3H5q-3 0-3-3z',
+    d: 'M3 22q0-4 4-5l4-1 3-5q1.5-2 4-2h7q3 0 5 3l3 5q4 1 4 5v5q0 2-2 2H5q-2 0-2-2z',
     extra: () =>
-      line('M14 16l3-4h4v4zM24 12h3l3 4h-6z', SHADE, 1.2) +
-      line('M7 30a4 4 0 0 1 8 0M25 30a4 4 0 0 1 8 0', SHADE, 1.6),
+      fill(LIGHT, 'M15 16l2.5-4H21v4zM23.5 12H26l3 4h-5.5z') +
+      dots(DARK, [11, 29, 3.6], [29, 29, 3.6]),
   },
   brick: {
-    d: 'M7 12v-3q3-3 6 0v2l4-2V6q3-3 6 0v2l5-1V5q3-3 6 0v4l4 3v16L17 36 3 29V13z',
+    d: 'M4 15l16-7 16 7v12l-16 8-16-8z',
     extra: () =>
-      line('M3 13l14 6 21-7M17 19v17', SHADE, 1.2) +
-      line('M9 9.500h2M19 6.500h2M30 5.500h2', LIGHT, 1.4),
+      fill(SHADE, 'M20 22v13l16-8V15z') +
+      fill(
+        LIGHT,
+        ellipse(13.5, 14.5, 4, 2.2) +
+          ellipse(20, 11.5, 4, 2.2) +
+          ellipse(20, 17.5, 4, 2.2) +
+          ellipse(26.5, 14.5, 4, 2.2),
+      ),
   },
   caramel: {
-    d: 'M6 12L22 5l13 6v17l-15 8L6 29z',
+    d: 'M5 13l15-7 15 7v15l-15 7-15-7z',
     extra: () =>
-      line('M6 12l14 7 15-8M20 19v17', SHADE, 1.2) +
-      line('M9 17l8 4M9 22l8 4', LIGHT, 1.2),
+      fill(LIGHT, 'M5 13l15 7 15-7-15-7z') + fill(SHADE, 'M20 20v15l15-7V13z'),
   },
   mint: {
-    d: 'M20 4a16 16 0 1 0 .01 0z',
-    solid: '#fffdf8',
-    extra: ([c]) =>
-      [0, 60, 120, 180, 240, 300]
+    d: circle(20, 20, 16),
+    solid: '#ffffff',
+    extra: ([color]) =>
+      [0, 72, 144, 216, 288]
         .map(
-          (a) =>
-            `<path d="M20 20Q20 11 27 5.600A16 16 0 0 0 18.500 4.100Q15 12 20 20z" fill="${c}" transform="rotate(${a} 20 20)"/>`,
+          (angle) =>
+            `<g transform="rotate(${angle} 20 20)">${fill(color, 'M20 20Q21 10 30.3 7.7A16 16 0 0 0 20 4Q14 12 20 20z')}</g>`,
         )
         .join(''),
   },
   bean: {
-    d: 'M8 9c5-5 12-3 14 1 2 3 5 3 9 5 6 3 6 12 0 16-8 5-19 1-24-7-3-5-3-11 1-15z',
+    d: 'M15 12q10 12 13 13',
+    stroke: 17,
+    extra: () => line(LIGHT, 3, 'M11 12q1-3 4-4'),
   },
   mango: {
-    d: 'M6 9c6-6 14-3 17 3 2 3 5 3 9 3 6 1 7 8 4 13-5 8-17 9-25 2C4 24 1 15 6 9z',
+    d: 'M7 10c6-7 15-3 18 3 2 3 5 2 8 3 6 2 5 10 1 14-6 7-17 7-24 0C4 25 2 16 7 10z',
+    extra: () => line(LIGHT, 3, 'M9 18q0-5 5-6.5'),
   },
   slice: {
-    d: 'M2 14q0-3 3-3h30q3 0 3 3c0 11-8 18-18 18S2 25 2 14z',
+    d: 'M3 13h34c0 12-8 19-17 19S3 25 3 13z',
     solid: true,
     extra: ([, flesh]) =>
-      `<path d="M6 14h28c-1 8-7 14-14 14S7 22 6 14z" fill="${flesh}"/>` +
-      line('M20 15v12M19 15l-8 9M21 15l8 9', LIGHT, 1.4),
+      fill(flesh, 'M7 13h26c0 9-6 15-13 15S7 22 7 13z') +
+      line(LIGHT, 2, 'M20 15v11M19 15l-7 8M21 15l7 8'),
   },
   melon: {
-    d: 'M2 13q0-3 3-3h30q3 0 3 3c0 12-8 20-18 20S2 25 2 13z',
-    solid: '#fff4ea',
+    d: 'M3 12h34c0 13-8 21-17 21S3 25 3 12z',
+    solid: '#ffffff',
     extra: ([flesh, rind]) =>
-      `<path d="M2 14c0 11 8 19 18 19s18-8 18-19l-3.500 0c-.5 9-6.500 15-14.500 15S6 23 5.500 14z" fill="${rind}"/><path d="M7.500 10h25c1 10-5 17-12.500 17S6.500 20 7.500 10z" fill="${flesh}"/>`,
+      fill(
+        rind,
+        'M3 12c0 13 8 21 17 21s17-8 17-21h-3.5c0 11-6 17-13.5 17S6.5 23 6.5 12z',
+      ) +
+      fill(flesh, 'M8.5 12h23c0 10-5 15-11.5 15S8.5 22 8.5 12z') +
+      dots(DARK, [15, 17, 1.2], [20, 21, 1.2], [25, 17, 1.2]),
   },
   lemon: {
-    d: 'M3 27c-2-2-1-4 1-5C5 13 13 6 23 7c4 0 6 0 8-2 3-2 6 1 5 4-1 2-1 3-1 6 1 10-7 18-17 18-4 0-6-1-9-3-2 0-4-1-6-3z',
+    d: `${ellipse(20, 20, 14, 11)}M3 20q4 5 8 5V15q-4 0-8 5zM37 20q-4-5-8-5v10q4 0 8-5z`,
+    extra: () => line(LIGHT, 3, 'M12 17q3-4 8-4'),
   },
   berry: {
-    d: 'M20 4c4 0 5 2 6 3 5-1 8 3 7 7 4 2 5 7 2 10 1 5-3 8-6 8-2 4-7 5-9 3-2 2-7 1-9-3-3 0-7-3-6-8-3-3-2-8 2-10-1-4 2-8 7-7 1-1 2-3 6-3z',
-    extra: () =>
-      line(
-        'M20 11a5 5 0 1 0 .01 0M11 13a5 5 0 1 0 .01 0M29 13a5 5 0 1 0 .01 0M15 22a5 5 0 1 0 .01 0M25 22a5 5 0 1 0 .01 0',
-        SHADE,
-        1.2,
-      ),
-  },
-  strawberry: {
-    d: 'M20 2c5 0 8 2 10 5 6 3 6 11 2 18-3 6-8 12-12 12S11 31 8 25C4 18 4 10 10 7c2-3 5-5 10-5z',
-    flow: 'v',
-    order: 'reverse',
-    hard: 0.3,
+    d:
+      circle(20, 11, 7) +
+      circle(12, 17, 7) +
+      circle(28, 17, 7) +
+      circle(14, 26, 7) +
+      circle(26, 26, 7) +
+      circle(20, 30, 6) +
+      circle(20, 20, 8),
     extra: () =>
       dots(
         LIGHT,
-        [14, 18, 1],
-        [20, 21, 1],
-        [26, 18, 1],
-        [17, 26, 1],
-        [23, 27, 1],
-        [20, 32, 1],
+        [18, 9, 1.8],
+        [10, 15, 1.8],
+        [26, 15, 1.8],
+        [18, 19, 1.8],
+        [12, 25, 1.8],
+        [24, 25, 1.8],
+      ),
+  },
+  strawberry: {
+    d: 'M20 37C8 30 4 20 7 13q13-7 26 0c3 7-1 17-13 24z',
+    solid: true,
+    extra: ([, leaf]) =>
+      fill(leaf, 'M20 3l3 5 9-1-5 8H13L8 7l9 1z') +
+      dots(
+        LIGHT,
+        [13.5, 20, 1.4],
+        [20, 22, 1.4],
+        [26.5, 20, 1.4],
+        [17, 28, 1.4],
+        [23, 28, 1.4],
       ),
   },
   cherry: {
-    d: 'M12 20a8 8 0 1 0 .01 0zM29 18a8 8 0 1 0 .01 0z',
-    extra: () =>
-      line('M12 21C13 12 19 6 28 4M29 19c1-6 0-11-1-15', '#3f8f2f', 2.4),
+    d: circle(12, 28, 8) + circle(29, 28, 8),
+    under: () => line('#4c9a2a', 3, 'M12 25Q16 10 27 4q0 10 2 20'),
+    extra: () => line(LIGHT, 2.5, 'M8 27q1-3 4-3.5M25 27q1-3 4-3.5'),
   },
   pepper: {
-    d: 'M27 9c6 1 8 6 6 12C30 30 19 36 7 36c-4 0-4-3-1-4 8-3 10-8 12-14 2-6 4-9 9-9z',
+    d: 'M18 12q14-3 13 7C29 30 19 37 6 36q-3-1 0-3c8-4 9-12 12-21z',
     solid: true,
     extra: ([, stem]) =>
-      `<path d="M22 11c0-4 4-5 6-4l3-5 4 2-3 5c3 2 3 5 1 6-3-3-7-4-11-4z" fill="${stem}"/>`,
+      line(stem, 4, 'M26 11q1-4 5-7') +
+      fill(stem, 'M17 13q1-5 8-5t7 7q-7-4-15-2z') +
+      line(LIGHT, 2.5, 'M22 18q-1 5-4 9'),
   },
   pickle: {
-    d: 'M5 25c3-7 16-17 25-18 6-1 9 5 5 10-6 8-17 15-25 16-5 0-7-4-5-8z',
+    d: 'M11 29L29 11',
+    stroke: 15,
     extra: () =>
-      dots(LIGHT, [12, 24, 1.3], [18, 20, 1.3], [25, 15, 1.3], [30, 12, 1.2]) +
-      dots(SHADE, [15, 28, 1.2], [21, 24, 1.2], [28, 19, 1.2], [10, 29, 1]),
+      dots(
+        LIGHT,
+        [12, 24, 1.5],
+        [18, 18, 1.5],
+        [25, 11, 1.5],
+        [18, 27, 1.5],
+        [24, 20, 1.5],
+        [30, 14, 1.5],
+      ),
   },
   banana: {
-    d: 'M8 4q3-1 4 2c1 14 9 21 23 20q3 1 2 4c-8 8-24 6-30-6C4 17 4 9 6 5z',
-    extra: () => line('M10 9c1 13 9 20 22 20', SHADE, 1.2),
+    d: 'M8 5c0 16 10 24 27 22 1 5-4 9-12 8C9 33 2 20 4 6q2-3 4-1z',
+    extra: () => line(LIGHT, 2.5, 'M8 16c2 7 6 11 12 13'),
   },
   pineapple: {
-    d: 'M20 13c8 0 12 5 12 12s-5 12-12 12S8 32 8 25s4-12 12-12z',
+    d: ellipse(20, 25, 11, 12),
     solid: true,
     extra: ([, leaf]) =>
-      `<path d="M20 15l-9-7 6 1-3-6 5 4 1-5 1 5 5-4-3 6 6-1z" fill="${leaf}"/>` +
-      line('M11 20l15 15M16 16l14 14M29 20L14 35M24 16L10 30', SHADE, 1),
+      fill(leaf, 'M20 15l-9-6 6 0-2-6 5 4 5-4-2 6 6 0z') +
+      line(SHADE, 1.8, 'M12 20l14 14M18 15l12 12M28 20L14 34M22 15L10 27'),
   },
   mushroom: {
-    d: 'M3 20C3 10 11 4 20 4s17 6 17 16q0 4-4 4H7q-4 0-4-4z',
+    d: 'M3 22C3 10 11 4 20 4s17 6 17 18q-17 5-34 0z',
     solid: true,
-    under: ([, stem]) =>
-      `<path d="M14 20h12l2 12q-2 5-8 5t-8-5z" fill="${stem}" stroke="${SHADE}" stroke-width=".8"/>`,
-    extra: () => line('M10 23l2-3M16 23l1-3M24 23l-1-3M30 23l-2-3', SHADE, 1.1),
+    under: ([, stem]) => fill(stem, 'M14 19h12l2 15q-8 5-16 0z'),
+    extra: () => line(LIGHT, 3, 'M10 14q3-5 8-5.5'),
   },
   flower: {
-    d: 'M20 3c3 0 5 3 5 6 3-2 7-2 8 1 2 3 0 6-2 7 4 1 6 3 6 6-1 4-4 4-7 3 1 4 0 7-3 8-3 2-6-1-7-3-1 2-4 5-7 3-3-1-4-4-3-8-3 1-6 1-7-3 0-3 2-5 6-6-2-1-4-4-2-7 1-3 5-3 8-1 0-3 2-6 5-6z',
+    d:
+      circle(20, 9.5, 7) +
+      circle(30, 17, 7) +
+      circle(26, 29, 7) +
+      circle(14, 29, 7) +
+      circle(10, 17, 7) +
+      circle(20, 20, 8),
     solid: true,
-    extra: ([, heart]) =>
-      `<circle cx="20" cy="20" r="6.500" fill="${heart}"/>` +
-      line('M16.500 18q2-3 5-2.500', LIGHT, 1.4),
+    extra: ([, heart]) => dots(heart, [20, 20, 6.5]),
   },
   heart: {
-    d: 'M20 36C4 25 2 18 3 13 5 5 15 4 20 11c5-7 15-6 17 2 1 5-1 12-17 23z',
+    d: 'M20 36C-2 20 5 5 14 6q4 0 6 5 2-5 6-5c9-1 16 14-6 30z',
+    extra: () => line(LIGHT, 3, 'M10 16q0-4 4-5'),
   },
   egg: {
-    d: 'M10 7c7-5 18-4 23 2 6 7 5 17-1 22-7 6-18 5-24 0C2 25 2 13 10 7z',
+    d: 'M9 9c8-7 22-4 26 5 4 8-3 20-15 20S2 21 9 9z',
     solid: true,
     extra: ([, yolk]) =>
-      `<circle cx="20" cy="19" r="8" fill="${yolk}"/>` +
-      line('M15 16q2-4 6-3.500', '#fffc', 2),
+      dots(yolk, [20, 20, 8]) + line(LIGHT, 2.5, 'M15.5 19q1-3 4-3.5'),
   },
   mitten: {
-    d: 'M12 5c8-4 16 0 18 8l3 12q0 4-4 4l-13 6q-4 1-5-3l-2-6c-6 0-8-5-5-8 2-2 4-1 5 0L8 13q0-6 4-8z',
-    extra: () => line('M13 30l16-6', SHADE, 1.6),
+    d: 'M14 4h9q8 0 8 9v15H11V17l-5-1q-3-5 2-6l3 1q0-7 3-7z',
+    extra: ([color]) =>
+      fill(color, 'M9 27h24v6q0 3-3 3H12q-3 0-3-3z') +
+      fill(LIGHT, 'M9 27h24v6q0 3-3 3H12q-3 0-3-3z'),
   },
-  ball: {d: 'M20 5a15 15 0 1 0 .01 0z'},
+  ball: {
+    d: circle(20, 20, 14),
+    extra: () => fill(SHADE, 'M32 13a14 14 0 1 1-20 19.5A14 14 0 0 0 32 13z'),
+  },
   ornament: {
-    d: 'M17 3h6v5c8 1 13 7 13 14 0 8-7 14-16 14S4 30 4 22C4 15 9 9 17 8z',
-    extra: () => line('M6 18q7 5 14 0t14 0M6 26q7 4 14 0t14 0', SHADE, 1.3),
+    d: circle(20, 23, 14),
+    under: () => fill('#e0a92e', 'M16 4h8v7h-8z'),
+    extra: () => line(LIGHT, 3, 'M11 21q1-5 6-7'),
   },
   tree: {
-    d: 'M18 3q2-2 4 0l7 9q1 2-1 2l7 9q1 2-2 2l4 5q1 3-2 3H23v4h-6v-4H5q-3 0-2-3l4-5q-3 0-2-2l7-9q-2 0-1-2z',
-    extra: () => line('M13 15q7 4 14 0M9 25q11 5 22 0', SHADE, 1.3),
+    d: 'M20 2l9 11h-4l8 10h-5l7 10H5l7-10H7l8-10h-4z',
+    under: () => fill('#8a5a33', 'M17 32h6v6h-6z'),
+    extra: () =>
+      dots(
+        LIGHT,
+        [20, 12, 1.5],
+        [16, 20, 1.5],
+        [24, 21, 1.5],
+        [14, 28, 1.5],
+        [22, 28, 1.5],
+      ),
   },
   bat: {
-    d: 'M16 10l-1-5 5 3 5-3-1 5c3 1 4 2 5 3l9-5c1 6-1 13-6 16-3-2-5-1-6 1l-6 7-6-7c-1-2-3-3-6-1C3 21 1 14 2 8l9 5c1-1 2-2 5-3z',
-    extra: () => dots('#ffd02e', [17.5, 13, 1.2], [22.5, 13, 1.2]),
+    d: 'M15 9l5 4 5-4v7q8-6 13-5-3 5-2 12-5-2-8 1-3-1-8 7-5-8-8-7-3-3-8-1 1-7-2-12 5-1 13 5z',
+    extra: () => dots('#ffd02e', [17.7, 17, 1.4], [22.3, 17, 1.4]),
   },
   pumpkin: {
-    d: 'M18 3h4l1 5c8-1 14 5 14 13S30 36 20 36 3 29 3 21 9 7 17 8z',
+    d: ellipse(12, 23, 9, 12) + ellipse(28, 23, 9, 12) + ellipse(20, 23, 9, 13),
+    under: () => line('#4c9a2a', 4, 'M20 11q0-4 3-6'),
     extra: () =>
-      line('M13 9q-4 12 0 26M27 9q4 12 0 26', SHADE, 1.2) +
-      `<path d="M11 18l3-4 3 4zM23 18l3-4 3 4zM10 24h20q-3 7-10 7t-10-7z" fill="#0006"/>`,
+      fill(
+        DARK,
+        'M11 21l3.5-5 3.5 5zM22 21l3.5-5 3.5 5zM11 26h18q-3 6-9 6t-9-6z',
+      ),
   },
   bone: {
-    d: 'M9 3c3 0 4 2 4 4 2-1 5 0 5 3 0 2-1 3-2 4l9 10c1-2 2-3 4-3 4 0 5 4 3 6 3 0 5 3 3 6-2 3-5 2-6 0-1 3-5 4-7 1-1-2 0-4 1-5L14 18c-1 2-3 3-5 2-3-1-3-4-1-6-3 0-5-3-3-6 1-2 3-2 4-1-2-2-2-4 0-4z',
+    d: 'M13 27L27 13',
+    stroke: 7,
+    extra: ([color]) =>
+      dots(color, [9, 26, 5], [14, 31, 5], [26, 9, 5], [31, 14, 5]),
   },
 };

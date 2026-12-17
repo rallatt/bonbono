@@ -362,7 +362,7 @@ export const fr = {
     'Page de test : prix provisoires, et aucune commande n’est passée.',
   'pail.title': 'Compose ton seau de bonbons',
   'pail.intro':
-    'Choisis un format, puis remplis-le. Chaque choix compte pour {{grams}} g.',
+    'Choisis un format, puis remplis-le. Chaque choix compte pour {{grams}} g. Touche un bonbon pour en savoir plus.',
   'pail.size': 'Format du seau',
   'pail.picks': '{{count}} choix',
   'pail.left': 'Encore {{count}} bonbons à choisir',
@@ -376,6 +376,8 @@ export const fr = {
   'pail.preview.pick': 'Choix {{number}} : {{name}}',
   'pail.search': 'Chercher un bonbon',
   'pail.filter': 'Filtrer les bonbons',
+  'pail.count': '{{count}} bonbons',
+  'pail.pick_aria': 'Ajouter {{name}} au seau',
   'pail.filter.all': 'Tous',
   'pail.filter.swedish': 'Suédois',
   'pail.filter.vegan': 'Véganes',

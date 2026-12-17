@@ -1,9 +1,8 @@
 import {useId, useRef, useState} from 'react';
 import {GRAMS_PER_PICK, picksFor} from '../lib/candyPail';
-import {CandyIcon, CandyPiece, CandySprite} from './CandySprite';
+import {CandyPiece, CandySprite} from './CandySprite';
 import {t} from '../i18n/index.js';
 
-const FILTERS = ['all', 'swedish', 'vegan', 'sour'];
 const TRAITS = ['swedish', 'vegan', 'sour'];
 
 const price = new Intl.NumberFormat('fr-CA', {
@@ -43,18 +42,22 @@ export function CandyPailBuilder({candies, sizes}) {
   // Changes with every mix, so the whole pail pours again even when a candy
   // happens to be in both mixes.
   const [pour, setPour] = useState(0);
-  const [filter, setFilter] = useState('all');
+  // Traits the candies must all have: picking two narrows the list.
+  const [filters, setFilters] = useState([]);
+  const [openId, setOpenId] = useState(null);
   const [term, setTerm] = useState('');
   const [preview, setPreview] = useState(false);
   const swapDialog = useRef(null);
 
   const slots = picksFor(size);
   const left = slots - picks.length;
-  const shown = candies.filter(
-    (candy) =>
-      (filter === 'all' || candy[filter]) &&
-      fold(`${candy.name} ${candy.about}`).includes(fold(term.trim())),
+  const matching = candies.filter((candy) =>
+    filters.every((trait) => candy[trait]),
   );
+  const shown = matching.filter((candy) =>
+    fold(`${candy.name} ${candy.about}`).includes(fold(term.trim())),
+  );
+  const swedish = matching.filter((candy) => candy.swedish);
 
   const changePicks = (next) => {
     setPicks(next);
@@ -104,6 +107,39 @@ export function CandyPailBuilder({candies, sizes}) {
           ))}
         </div>
 
+        <div
+          className="pail-filters"
+          role="group"
+          aria-label={t('pail.filter')}
+        >
+          <button
+            aria-pressed={filters.length === 0}
+            onClick={() => setFilters([])}
+            type="button"
+          >
+            {t('pail.filter.all')}
+          </button>
+          {TRAITS.map((trait) => (
+            <button
+              aria-pressed={filters.includes(trait)}
+              key={trait}
+              onClick={() =>
+                setFilters(
+                  filters.includes(trait)
+                    ? filters.filter((other) => other !== trait)
+                    : [...filters, trait],
+                )
+              }
+              type="button"
+            >
+              {t(`pail.filter.${trait}`)}
+            </button>
+          ))}
+          <span aria-live="polite">
+            {t('pail.count', {count: matching.length})}
+          </span>
+        </div>
+
         <div className="pail-layout">
           <section className="pail-side">
             <PailPicture
@@ -118,11 +154,16 @@ export function CandyPailBuilder({candies, sizes}) {
                 : t(left === 1 ? 'pail.left_one' : 'pail.left', {count: left})}
             </p>
             <div className="pail-mixes" role="group" aria-label={t('pail.mix')}>
-              <button onClick={() => mix(candies)} type="button">
+              <button
+                disabled={matching.length === 0}
+                onClick={() => mix(matching)}
+                type="button"
+              >
                 {t('pail.mix.surprise')}
               </button>
               <button
-                onClick={() => mix(candies.filter((candy) => candy.swedish))}
+                disabled={swedish.length === 0}
+                onClick={() => mix(swedish)}
                 type="button"
               >
                 {t('pail.mix.swedish')}
@@ -169,50 +210,20 @@ export function CandyPailBuilder({candies, sizes}) {
               type="search"
               value={term}
             />
-            <div
-              className="pail-filters"
-              role="group"
-              aria-label={t('pail.filter')}
-            >
-              {FILTERS.map((key) => (
-                <button
-                  aria-pressed={filter === key}
-                  key={key}
-                  onClick={() => setFilter(key)}
-                  type="button"
-                >
-                  {t(`pail.filter.${key}`)}
-                </button>
-              ))}
-            </div>
             <ul className="pail-candies">
-              {shown.map((candy) => {
-                const picked = picks.includes(candy);
-                const traits = TRAITS.filter((trait) => candy[trait]);
-                return (
-                  <li key={candy.id}>
-                    <button
-                      aria-pressed={picked}
-                      disabled={!picked && left === 0}
-                      onClick={() => toggle(candy)}
-                      type="button"
-                    >
-                      <CandyIcon candy={candy} />
-                      <span>
-                        <strong>{candy.name}</strong>
-                        <span className="pail-about">{candy.about}</span>
-                        {traits.length > 0 && (
-                          <span className="pail-traits">
-                            {traits
-                              .map((trait) => t(`pail.trait.${trait}`))
-                              .join(' · ')}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+              {shown.map((candy) => (
+                <CandyCard
+                  candy={candy}
+                  full={left === 0}
+                  key={candy.id}
+                  onOpen={() =>
+                    setOpenId(openId === candy.id ? null : candy.id)
+                  }
+                  onToggle={() => toggle(candy)}
+                  open={openId === candy.id}
+                  picked={picks.includes(candy)}
+                />
+              ))}
             </ul>
             {shown.length === 0 && <p>{t('pail.none')}</p>}
             <p className="pail-small">{t('pail.illustration')}</p>
@@ -222,6 +233,61 @@ export function CandyPailBuilder({candies, sizes}) {
       </div>
       <SwapDialog dialogRef={swapDialog} onConfirm={() => setPreview(true)} />
     </div>
+  );
+}
+
+/** Tap the candy to read about it, tap the round button to add it. */
+function CandyCard({candy, full, onOpen, onToggle, open, picked}) {
+  const aboutId = useId();
+  const traits = TRAITS.filter((trait) => candy[trait]);
+
+  return (
+    <li className={picked ? 'is-picked' : undefined}>
+      <div className="pail-card-row">
+        <button
+          aria-controls={aboutId}
+          aria-expanded={open}
+          className="pail-card-name"
+          onClick={onOpen}
+          type="button"
+        >
+          <span className="pail-icon">
+            <CandyPiece candy={candy} size={42} />
+          </span>
+          {candy.name}
+        </button>
+        <button
+          aria-label={t(picked ? 'pail.remove_aria' : 'pail.pick_aria', {
+            name: candy.name,
+          })}
+          className="pail-card-add"
+          disabled={full && !picked}
+          onClick={onToggle}
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="18"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="3"
+            viewBox="0 0 18 18"
+            width="18"
+          >
+            <path d={picked ? 'M3 9.5l4 4 8-9' : 'M9 3v12M3 9h12'} />
+          </svg>
+        </button>
+      </div>
+      <div className="pail-card-about" hidden={!open} id={aboutId}>
+        <p>{candy.about}</p>
+        {traits.length > 0 && (
+          <p className="pail-traits">
+            {traits.map((trait) => t(`pail.trait.${trait}`)).join(' · ')}
+          </p>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -311,7 +377,7 @@ function PailPicture({grams, picks, pour, slots}) {
           strokeWidth="6"
         />
         <rect x="130" y="-3" width="60" height="14" rx="7" fill="#E55A7E" />
-        <path d={PAIL} fill="#FFFBF3" />
+        <path d={PAIL} fill="#FCE6EE" />
         <g clipPath={`url(#${clip})`}>
           {Array.from({length: slots - picks.length}, (_, index) => {
             const y = BOTTOM - height * (picks.length + index + 1);
