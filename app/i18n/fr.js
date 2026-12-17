@@ -351,5 +351,39 @@ export const fr = {
   'order.no_shipping_address': 'Aucune adresse de livraison définie.',
   'order.status': 'Statut',
   'order.view_status': 'Voir le statut de la commande →',
+
+  // Candy pail test page (/prod)
+  'pail.meta': 'Bonbono | Page de test',
+  'pail.gate.title': 'Page privée',
+  'pail.gate.label': 'Mot de passe',
+  'pail.gate.submit': 'Entrer',
+  'pail.gate.error': "Ce mot de passe n'est pas le bon. Réessayez.",
+  'pail.test_note':
+    'Page de test : prix provisoires, et aucune commande n’est passée.',
+  'pail.title': 'Compose ton seau de bonbons',
+  'pail.intro':
+    'Choisis un format, puis remplis-le. Chaque choix compte pour {{grams}} g.',
+  'pail.size': 'Format du seau',
+  'pail.picks': '{{count}} choix',
+  'pail.left': 'Encore {{count}} bonbons à choisir',
+  'pail.left_one': 'Encore 1 bonbon à choisir',
+  'pail.full': 'Ton seau est plein !',
+  'pail.remove': 'Retirer',
+  'pail.remove_aria': 'Retirer {{name}}',
+  'pail.add': 'Ajouter au panier : {{price}}',
+  'pail.preview.title': 'Test réussi. La commande contiendrait :',
+  'pail.preview.line': 'Seau de bonbons à composer, {{grams}} g',
+  'pail.preview.pick': 'Choix {{number}} : {{name}}',
+  'pail.search': 'Chercher un bonbon',
+  'pail.filter': 'Filtrer les bonbons',
+  'pail.filter.all': 'Tous',
+  'pail.filter.swedish': 'Suédois',
+  'pail.filter.vegan': 'Véganes',
+  'pail.filter.sour': 'Surs',
+  'pail.surprise': 'Surprends-moi',
+  'pail.none': 'Aucun bonbon ne correspond à ta recherche.',
+  'pail.allergens':
+    'Les bonbons se touchent dans le seau. En cas d’allergie, demande-nous les ingrédients avant de commander.',
+  'pail.picture': 'Seau de {{grams}} g, {{count}} bonbons choisis',
 };
 
