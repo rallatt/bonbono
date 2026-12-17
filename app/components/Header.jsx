@@ -210,6 +210,9 @@ function OverflowNav({ items, resolveUrl }) {
   const navRef = useRef(null);
   const rulerRef = useRef(null);
   const [visibleCount, setVisibleCount] = useState(items.length);
+  // False in the server HTML and until the first measurement: every item is
+  // rendered then, so CSS hides the ones that don't fit (see .is-unmeasured).
+  const [measured, setMeasured] = useState(false);
   const isTouch = useIsTouch();
   const [openId, setOpenId] = useState(null);
   const [openSubId, setOpenSubId] = useState(null);
@@ -256,6 +259,7 @@ function OverflowNav({ items, resolveUrl }) {
     }
 
     setVisibleCount(count);
+    setMeasured(true);
   }, []);
 
   useEffect(() => {
@@ -263,6 +267,8 @@ function OverflowNav({ items, resolveUrl }) {
     if (!nav || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(compute);
     ro.observe(nav);
+    // The ruler changes width when the web font replaces the fallback font
+    if (rulerRef.current) ro.observe(rulerRef.current);
     compute();
     return () => ro.disconnect();
   }, [compute]);
@@ -319,7 +325,11 @@ function OverflowNav({ items, resolveUrl }) {
         </span>
       </div>
 
-      <nav ref={navRef} className="header-menu-desktop" role="navigation">
+      <nav
+        ref={navRef}
+        className={`header-menu-desktop${measured ? '' : ' is-unmeasured'}`}
+        role="navigation"
+      >
         {visibleItems.map((item) => {
           const url = resolveUrl(item.url);
           if (!url) return null;

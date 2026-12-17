@@ -444,6 +444,23 @@ button.reset:hover:not(:has(> *)) {
   }
 }
 
+/* Tablet, before the script has measured the nav: items that don't fit wrap
+   onto a clipped second line instead of overlapping the logo and icons. */
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .header-menu-desktop.is-unmeasured {
+    align-content: flex-start;
+    flex-wrap: wrap;
+    height: 2rem;
+    overflow: hidden;
+  }
+
+  .header-menu-desktop.is-unmeasured > * {
+    align-items: center;
+    display: flex;
+    height: 2rem;
+  }
+}
+
 /* Off-screen ruler for measuring item widths — never visible */
 .header-menu-ruler {
   position: fixed;
@@ -563,6 +580,9 @@ button.reset:hover:not(:has(> *)) {
   right: -10px;
   height: 100%;
   pointer-events: auto;
+  /* Behind the link: on top, it swallowed every tap/click on the item, so the
+     third level never opened on touch screens (iPad). */
+  z-index: -1;
 }
 
 @media (hover: hover) and (pointer: fine) {
