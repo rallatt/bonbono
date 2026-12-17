@@ -380,7 +380,22 @@ export const fr = {
   'pail.filter.swedish': 'Suédois',
   'pail.filter.vegan': 'Véganes',
   'pail.filter.sour': 'Surs',
-  'pail.surprise': 'Surprends-moi',
+  'pail.trait.swedish': 'Suédois',
+  'pail.trait.vegan': 'Végane',
+  'pail.trait.sour': 'Sur',
+  'pail.mix': 'Remplir pour moi',
+  'pail.mix.surprise': 'Mélange surprise',
+  'pail.mix.swedish': 'Mélange suédois',
+  'pail.empty': 'Vider le seau',
+  'pail.illustration':
+    'Les illustrations sont à titre indicatif. La forme, la couleur et la taille des bonbons peuvent varier.',
+  'pail.swap.title': 'Et s’il manque un bonbon ?',
+  'pail.swap.body':
+    'Nos bonbons partent vite. Si un de tes choix n’est plus en stock, on le remplace par le bonbon disponible le plus proche.',
+  'pail.swap.allergy':
+    'Une allergie ou un régime particulier ? Écris-nous avant de commander.',
+  'pail.swap.confirm': 'D’accord, ajouter',
+  'pail.swap.back': 'Revenir à mon seau',
   'pail.none': 'Aucun bonbon ne correspond à ta recherche.',
   'pail.allergens':
     'Les bonbons se touchent dans le seau. En cas d’allergie, demande-nous les ingrédients avant de commander.',
